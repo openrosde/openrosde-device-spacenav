@@ -36,10 +36,10 @@ Third-Party Components
 ----------------------
 
 spacenavd
-  Daemon of the 3Dconnexion devices, installed by 'docker/spacenav-devel/Dockerfile' from the Ubuntu repositories as the package 'spacenavd', never held in this repository.
+  Daemon of the 3Dconnexion devices, installed by 'docker/spacenav-ros1-devel/Dockerfile' from the Ubuntu repositories as the package 'spacenavd', never held in this repository.
   License: GNU General Public License v3.0 or later (GPL-3.0-or-later), Copyright 2007-2015 John Tsiombikas and other authors, as the 'copyright' file of the Ubuntu 20.04 package 'spacenavd' 0.6-1.1 states.
   An image that contains it carries the obligations of the GPL-3.0, such as offering its source, which the Ubuntu source package 'spacenavd' provides.
 
 spacenav_node and libspnav
-  Driver of the 3Dconnexion devices for ROS and its client library, installed by 'docker/spacenav-devel/Dockerfile' from the ROS and Ubuntu repositories, never held in this repository.
+  Driver of the 3Dconnexion devices for ROS and its client library, installed by 'docker/spacenav-ros1-devel/Dockerfile' from the ROS and Ubuntu repositories, never held in this repository.
   License: BSD License for 'spacenav_node' of 'joystick_drivers', and BSD 3-Clause License for 'libspnav', Copyright 2007-2010 John Tsiombikas.

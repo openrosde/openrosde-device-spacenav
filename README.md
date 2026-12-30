@@ -36,7 +36,7 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
     ```shell
     bash ./BUILD-DOCKER-IMAGE.bash
     bash ./RUN-DOCKER-CONTAINER.bash
-    openrosde-reset-catkin-workspaces
+    openrosde-reset-ros-workspaces
     ```
 
 4. Plug the 3Dconnexion Universal Receiver into a USB 2 port, then start the bridge to MoveIt Servo in the container:
@@ -51,8 +51,8 @@ A setup usually activates the device in its template and starts its launch file 
 
 | Path                                        | Content                                                                                                                      |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `docker/spacenav-devel/Dockerfile`          | Docker layer `spacenav-devel`, built on the image below it: `spacenavd` and `spacenav_node`.                                 |
-| `ros/spacenav_catkin_ws/`                   | Catkin workspace with `openrosde_spacenav_launch`: the launch file, the twist bridge, and the start script of `spacenavd`.   |
+| `docker/spacenav-ros1-devel/Dockerfile`     | Docker layer `spacenav-ros1-devel`, built on the image below it: `spacenavd` and `spacenav_node`.                            |
+| `ros1/spacenav_catkin_ws/`                  | Catkin workspace with `openrosde_spacenav_launch`: the launch file, the twist bridge, and the start script of `spacenavd`.   |
 | `ci/check-in-container.bash`                | Check of the device, which the CI runs in the container of a setup with no network.                                          |
 | `docs/spacenav.md`                          | Documentation of the device.                                                                                                 |
 | `.github/workflows/test-with-openrosde.yml` | Workflow that tests this device with the core of OpenRoSDE, as [Continuous Integration](#-continuous-integration) describes. |
@@ -63,21 +63,21 @@ The layout is the one of the core, which the [Extensions](https://github.com/ope
 
 ## 📖 Documentation
 
-| Document                                                                                      | Description                                                            |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [3Dconnexion Devices](docs/spacenav.md)                                                       | Hardware, USB 2 port, configuration, twist bridge, and troubleshooting |
-| [`openrosde_spacenav_launch`](ros/spacenav_catkin_ws/src/openrosde_spacenav_launch/README.md) | Launch file and the arguments of the twist bridge                      |
-| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)            | Full setup guide of the core of OpenRoSDE                              |
-| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)              | How OpenRoSDE finds the files of a cloned extension and tests it       |
+| Document                                                                                       | Description                                                            |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [3Dconnexion Devices](docs/spacenav.md)                                                        | Hardware, USB 2 port, configuration, twist bridge, and troubleshooting |
+| [`openrosde_spacenav_launch`](ros1/spacenav_catkin_ws/src/openrosde_spacenav_launch/README.md) | Launch file and the arguments of the twist bridge                      |
+| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)             | Full setup guide of the core of OpenRoSDE                              |
+| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)               | How OpenRoSDE finds the files of a cloned extension and tests it       |
 
 ## 🧪 Continuous Integration
 
 `.github/workflows/test-with-openrosde.yml` runs on every push to `dev` or `main`, on every pull request, and by hand (`workflow_dispatch`).
 It calls the reusable workflow `extension.yml` of the core, `openrosde/openrosde/.github/workflows/extension.yml@dev` with `core-ref: dev`, which publishes nothing:
 
-- It checks out the core on `dev` and clones the public extensions that `gitlab-ci/extensions.repos` of the core pins, then checks out the commit under test into `extensions/openrosde-device-spacenav/`, so that a pull request from a fork is tested too.
-- No setup of the core lists this device, and the core does not pin devices in `gitlab-ci/extensions.repos`, so the workflow passes `extra-extensions: openrosde-device-spacenav`, which adds the device to every setup.
-- It passes `setups: ur5e`, so that this device of ROS 1 is tested on the setup `ur5e` alone and never built on a setup of ROS 2.
+- It checks out the core on `dev` and clones the public extensions that `ci/extensions.repos` of the core pins, then checks out the commit under test into `extensions/openrosde-device-spacenav/`, so that a pull request from a fork is tested too.
+- No setup of the core lists this device, and the core does not pin devices in `ci/extensions.repos`, so the workflow passes `extra-extensions: openrosde-device-spacenav`, which adds the device to every setup.
+- It passes `setups: ur5e-ros1`, so that this device of ROS 1 is tested on the setup `ur5e-ros1` alone and never built on a setup of ROS 2.
 - It builds the image of the UR5e locally on the published images of the core, then the Docker layer and the Catkin workspace of this device.
 - It checks every launch entry point of the panes of the setup and runs `ci/check-in-container.bash` of this device in a container with no network.
 - It also checks that no script of the CI can move a robot, and that the meshes of the workspaces convert into valid GLB files.

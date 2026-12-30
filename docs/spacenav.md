@@ -47,7 +47,7 @@ roslaunch openrosde_spacenav_launch spacenav_twist_bridge.launch
 - `reverse_for_front_view:=true` flips the planar translational and tilt axes, for an operator in front of the robot.
 
 Button 1 is left free, so a setup can give it to a gripper, such as with `onrobot_rg_joy_button.launch joy_topic:=/spacenav/joy` of `openrosde-device-onrobot`.
-See the README of [`openrosde_spacenav_launch`](../ros/spacenav_catkin_ws/src/openrosde_spacenav_launch/README.md) for every argument.
+See the README of [`openrosde_spacenav_launch`](../ros1/spacenav_catkin_ws/src/openrosde_spacenav_launch/README.md) for every argument.
 
 > [!IMPORTANT]
 > The bridge drives the robot while Button 0 is held, so always have the emergency stop button of the robot in your other hand.
