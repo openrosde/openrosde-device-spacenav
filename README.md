@@ -18,6 +18,9 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------ |
 | 3Dconnexion devices that `spacenavd` supports, such as the 3Dconnexion SpaceMouse, wired or through the 3Dconnexion Universal Receiver (USB ID `256f:c652`) | `spacenavd` and [`spacenav_node`](https://wiki.ros.org/spacenav_node) | [docs/spacenav.md](docs/spacenav.md) |
 
+> [!WARNING]
+> **On ROS 2, this device has run on the messages of a simulated SpaceMouse only, and never with a real one.**
+
 ## 🚀 Quick Start
 
 1. Clone the device into `extensions/` of OpenRoSDE:

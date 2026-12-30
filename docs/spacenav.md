@@ -2,6 +2,9 @@
 
 Documentation of the spacenav device of OpenRoSDE, which packages the `spacenavd` daemon and the [`spacenav_node`](https://wiki.ros.org/spacenav_node) driver for the 3Dconnexion devices, such as the 3Dconnexion SpaceMouse, with a bridge from the SpaceMouse to the twist commands of MoveIt Servo.
 
+> [!WARNING]
+> **On ROS 2, this device has run on the messages of a simulated SpaceMouse only, and never with a real one.**
+
 ## 🔗 External Resources
 
 - 3Dconnexion SpaceMouse: [https://3dconnexion.com/](https://3dconnexion.com/)
@@ -49,7 +52,7 @@ ros2 launch openrosde_spacenav_launch spacenav_twist_bridge.launch.xml
 - `reverse_for_front_view:=true` flips the planar translational and tilt axes, for an operator in front of the robot.
 - `use_sim_time:=true`, on ROS 2 alone, stamps the commands with the clock of a simulation, which MoveIt Servo needs in Gazebo.
 
-Button 1 is left free, so a setup can give it to a gripper, such as with `onrobot_rg_joy_button.launch joy_topic:=/spacenav/joy` of `openrosde-device-onrobot`.
+Button 1 is left free, so a setup can give it to a gripper, such as with `onrobot_rg_joy_button.launch joy_topic:=/spacenav/joy` of `openrosde-device-onrobot`, whose file ends with `.launch.xml` on ROS 2.
 See the README of [`openrosde_spacenav_launch`](../ros1/spacenav_catkin_ws/src/openrosde_spacenav_launch/README.md) for every argument, which the package of ROS 2 shares.
 
 > [!IMPORTANT]
