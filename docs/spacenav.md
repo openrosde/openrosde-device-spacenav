@@ -50,6 +50,7 @@ ros2 launch openrosde_spacenav_launch spacenav_twist_bridge.launch.xml
 - `spacenav_node` publishes the motion of the SpaceMouse on `/spacenav/twist` and its buttons on `/spacenav/joy`, and restarts until `spacenavd` accepts its connection.
 - The bridge forwards the motion only while Button 0 is held, smooths it, and publishes a `geometry_msgs/TwistStamped` stamped in `base_link` on `/servo_server/delta_twist_cmds`, the input of MoveIt Servo.
 - After two seconds without a motion, the bridge asks for a new press of Button 0, since a SpaceMouse out of range or with an empty battery never reports that you let go, and `enable_timeout` changes that time.
+- A bridge that starts, or starts again after its end, waits until it has seen Button 0 released, so a driver of your own that publishes its buttons only on a change needs a second press.
 - `reverse_for_front_view:=true` flips the planar translational and tilt axes, for an operator in front of the robot.
 - `use_sim_time:=true`, on ROS 2 alone, stamps the commands with the clock of a simulation, which MoveIt Servo needs in Gazebo.
 
