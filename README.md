@@ -56,7 +56,7 @@ A setup usually activates the device in its template and starts its launch file 
 | `docker/spacenav-ros1-devel/Dockerfile`     | Docker layer `spacenav-ros1-devel`, built on the image below it: `spacenavd` and `spacenav_node`.                            |
 | `docker/spacenav-ros2-devel/Dockerfile`     | The same layer on ROS 2, `spacenav-ros2-devel`.                                                                              |
 | `ros1/spacenav_catkin_ws/`                  | Catkin workspace with `openrosde_spacenav_launch`: the launch file, the twist bridge, and the start script of `spacenavd`.   |
-| `ros2/spacenav_colcon_ws/`                  | colcon workspace with the package of the same name for ROS 2.                                                                |
+| `ros2/spacenav_colcon_ws/`                  | Colcon workspace with the package of the same name for ROS 2.                                                                |
 | `ci/check-in-container.bash`                | Check of the device, which the CI runs in the container of a setup with no network.                                          |
 | `ci/check-ros2-twist-bridge.py`             | Check of the twist bridge on ROS 2, with the messages of a simulated SpaceMouse.                                             |
 | `docs/spacenav.md`                          | Documentation of the device.                                                                                                 |
@@ -75,6 +75,7 @@ The layout is the one of the core, which the [Extensions](https://github.com/ope
 | [`openrosde_spacenav_launch` on ROS 2](ros2/spacenav_colcon_ws/src/openrosde_spacenav_launch/README.md) | The same package on ROS 2, with what differs                           |
 | [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)                      | Full setup guide of the core of OpenRoSDE                              |
 | [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)                        | How OpenRoSDE finds the files of a cloned extension and tests it       |
+| [ROS 2](https://github.com/openrosde/openrosde/blob/dev/docs/ros2.md)                                   | How OpenRoSDE runs a platform on ROS 2 beside those on ROS 1           |
 
 ## 🧪 Continuous Integration
 
