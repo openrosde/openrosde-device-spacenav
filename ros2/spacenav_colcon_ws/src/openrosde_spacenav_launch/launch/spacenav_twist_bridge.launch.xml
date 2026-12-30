@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/ros-drivers/joystick_drivers/tree/ros2/spacenav -->
+  <!-- Upstream default: $(find-pkg-share spacenav)/launch/classic-launch.py -->
+  <!-- This launch file starts the 'spacenavd' daemon (optionally), the upstream 'spacenav_node' driver (optionally), and the bridge from the 3Dconnexion SpaceMouse to a 'geometry_msgs/msg/TwistStamped' command, MoveIt Servo by default. -->
+
+  <arg name="start_spacenavd" default="true" />
+  <arg name="launch_spacenav_node" default="true" />
+  <arg name="input_twist_topic" default="/spacenav/twist" />
+  <arg name="output_twist_topic" default="/servo_server/delta_twist_cmds" />
+  <arg name="joy_topic" default="/spacenav/joy" />
+  <arg name="frame_id" default="base_link" />
+  <!-- Stamp the commands with the clock of a simulation, as the node that reads them does, since MoveIt Servo drops a command whose stamp is too old. -->
+  <arg name="use_sim_time" default="false" />
+
+  <arg name="require_enable_button" default="true" />
+  <arg name="enable_button_index" default="0" />
+  <arg name="publish_zero_when_disabled" default="true" />
+
+  <arg name="linear_x_scale" default="1.0" />
+  <arg name="linear_y_scale" default="1.0" />
+  <arg name="linear_z_scale" default="1.0" />
+  <arg name="angular_x_scale" default="1.0" />
+  <arg name="angular_y_scale" default="1.0" />
+  <arg name="angular_z_scale" default="1.0" />
+  <!-- Flip the planar translational and tilt axes ('linear_x', 'linear_y', 'angular_x', 'angular_y'), so that operating from in front of the robot feels like operating from behind it. -->
+  <arg name="reverse_for_front_view" default="false" />
+  <let name="planar_direction" value="-1.0" if="$(var reverse_for_front_view)" />
+  <let name="planar_direction" value="1.0" unless="$(var reverse_for_front_view)" />
+  <arg name="publish_rate" default="100.0" />
+  <arg name="input_timeout" default="0.1" />
+  <arg name="linear_deadband" default="0.10" />
+  <arg name="angular_deadband" default="0.10" />
+  <arg name="linear_smoothing_time_constant" default="0.08" />
+  <arg name="angular_smoothing_time_constant" default="0.08" />
+  <arg name="max_linear_acceleration" default="4.0" />
+  <arg name="max_angular_acceleration" default="6.0" />
+
+  <!-- Start 'spacenavd' first, so it is ready before the 'spacenav_node' driver connects. -->
+  <node if="$(var start_spacenavd)" pkg="openrosde_spacenav_launch" exec="spacenavd_daemon.bash" output="screen" />
+
+  <!-- Inline the upstream 'spacenav_node' classic node so it can be marked 'respawn'. -->
+  <!-- The driver exits if 'spacenavd' is not accepting connections yet at startup, so respawn lets it reconnect once 'spacenavd' is ready. -->
+  <node if="$(var launch_spacenav_node)" pkg="spacenav" exec="spacenav_node" name="spacenav" output="screen" respawn="true" respawn_delay="2.0">
+    <param name="zero_when_static" value="true" />
+    <param name="static_count_threshold" value="30" />
+  </node>
+
+  <node pkg="openrosde_spacenav_launch" exec="spacenav_twist_bridge.py" name="spacenav_twist_bridge" output="screen">
+    <param name="input_twist_topic" value="$(var input_twist_topic)" type="str" />
+    <param name="output_twist_topic" value="$(var output_twist_topic)" type="str" />
+    <param name="joy_topic" value="$(var joy_topic)" type="str" />
+    <param name="frame_id" value="$(var frame_id)" type="str" />
+    <param name="require_enable_button" value="$(var require_enable_button)" type="bool" />
+    <param name="enable_button_index" value="$(var enable_button_index)" type="int" />
+    <param name="publish_zero_when_disabled" value="$(var publish_zero_when_disabled)" type="bool" />
+    <param name="linear_x_scale" value="$(eval 'float($(var linear_x_scale)) * $(var planar_direction)')" type="float" />
+    <param name="linear_y_scale" value="$(eval 'float($(var linear_y_scale)) * $(var planar_direction)')" type="float" />
+    <param name="linear_z_scale" value="$(var linear_z_scale)" type="float" />
+    <param name="angular_x_scale" value="$(eval 'float($(var angular_x_scale)) * $(var planar_direction)')" type="float" />
+    <param name="angular_y_scale" value="$(eval 'float($(var angular_y_scale)) * $(var planar_direction)')" type="float" />
+    <param name="angular_z_scale" value="$(var angular_z_scale)" type="float" />
+    <param name="publish_rate" value="$(var publish_rate)" type="float" />
+    <param name="input_timeout" value="$(var input_timeout)" type="float" />
+    <param name="linear_deadband" value="$(var linear_deadband)" type="float" />
+    <param name="angular_deadband" value="$(var angular_deadband)" type="float" />
+    <param name="linear_smoothing_time_constant" value="$(var linear_smoothing_time_constant)" type="float" />
+    <param name="angular_smoothing_time_constant" value="$(var angular_smoothing_time_constant)" type="float" />
+    <param name="max_linear_acceleration" value="$(var max_linear_acceleration)" type="float" />
+    <param name="max_angular_acceleration" value="$(var max_angular_acceleration)" type="float" />
+    <param name="use_sim_time" value="$(var use_sim_time)" type="bool" />
+  </node>
+
+</launch>

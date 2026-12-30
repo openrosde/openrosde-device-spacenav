@@ -5,12 +5,12 @@ Instructions for AI agents and people working on this repository, the device of 
 ## Repository Overview
 
 This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-device-spacenav/` of the core, and names in `OPENROSDE_ROBOT_EXTENSIONS`.
-It holds one upstream driver on ROS 1 Noetic, names no robot, and declares no `tmux` pane.
+It holds one upstream driver on ROS 1 Noetic and on ROS 2 Lyrical, names no robot, and declares no `tmux` pane.
 
-- `docker/spacenav-ros1-devel/Dockerfile`: The image layer of the driver.
-- `ros1/spacenav_catkin_ws/src/openrosde_spacenav_launch/`: The launch package, with the bridge that sends the motion of the device to MoveIt Servo.
+- `docker/spacenav-ros1-devel/Dockerfile` and `docker/spacenav-ros2-devel/Dockerfile`: The image layer of the driver on each ROS.
+- `ros1/spacenav_catkin_ws/src/openrosde_spacenav_launch/` and `ros2/spacenav_colcon_ws/src/openrosde_spacenav_launch/`: The launch package on each ROS, with the bridge that sends the motion of the device to MoveIt Servo, whose arguments and behavior stay the same on both.
 - `docs/spacenav.md`: The guide of the device.
-- `ci/check-in-container.bash`: The check that the CI runs inside the container.
+- `ci/`: The checks that the CI runs inside the container.
 
 <!-- shared-conventions:start -->
 
