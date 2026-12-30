@@ -46,7 +46,8 @@ class SpacenavTwistBridge(Node):
         self.enable_timeout = self.declare_parameter("enable_timeout", 2.0).value
 
         self.enabled = not self.require_enable_button
-        self._needs_release = False
+        # A button held since before the start does not count, so that a bridge that starts again after its end never goes on with a motion by itself.
+        self._needs_release = self.require_enable_button
         self._last_motion_time = self.get_clock().now()
         self._target_twist = Twist()
         self._current_twist = Twist()

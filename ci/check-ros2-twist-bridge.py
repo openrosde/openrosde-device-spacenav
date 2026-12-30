@@ -3,6 +3,7 @@
 """Check the twist bridge of the SpaceMouse on ROS 2 with the messages of a simulated one, in one process, with no launch file, no driver, and no device.
 
 It runs the bridge that the package installs on topics of its own under '/openrosde_spacenav_check', which no robot reads, then checks:
+- that a motion with an enable button held since before the start publishes nothing, as after a bridge that started again,
 - that a motion without the enable button publishes nothing,
 - that a motion with it publishes a 'geometry_msgs/msg/TwistStamped' in the frame of the parameter, with the axes of the robot,
 - that a motion below the deadband gives zero,
@@ -74,6 +75,8 @@ class BridgeCheck:
                 return "the bridge did not connect to its topics"
             self.executor.spin_once(timeout_sec=0.05)
 
+        if self.move(0.5, True, 0.8):
+            return "a motion published a command with an enable button that was held since before the start"
         if self.move(0.5, False, 0.8):
             return "a motion without the enable button published a command"
 

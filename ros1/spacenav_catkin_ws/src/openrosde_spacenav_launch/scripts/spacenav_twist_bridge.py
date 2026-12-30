@@ -46,7 +46,8 @@ class SpacenavTwistBridge(object):
         self.enable_timeout = rospy.get_param("~enable_timeout", 2.0)
 
         self.enabled = not self.require_enable_button
-        self._needs_release = False
+        # A button held since before the start does not count, so that a bridge that starts again after its end never goes on with a motion by itself.
+        self._needs_release = self.require_enable_button
         self._start_time = rospy.Time.now()
         self._last_motion_time = rospy.Time.now()
         self._state_lock = threading.Lock()
