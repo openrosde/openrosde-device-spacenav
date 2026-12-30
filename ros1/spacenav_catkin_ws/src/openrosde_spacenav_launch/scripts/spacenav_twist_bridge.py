@@ -42,7 +42,13 @@ class SpacenavTwistBridge(object):
         self.max_linear_acceleration = rospy.get_param("~max_linear_acceleration", 4.0)
         self.max_angular_acceleration = rospy.get_param("~max_angular_acceleration", 6.0)
 
+        # Seconds without any deflection after which the enable button has to be pressed again, since a mouse out of range never reports its release, or 0 to never ask.
+        self.enable_timeout = rospy.get_param("~enable_timeout", 2.0)
+
         self.enabled = not self.require_enable_button
+        self._needs_release = False
+        self._start_time = rospy.Time.now()
+        self._last_motion_time = rospy.Time.now()
         self._state_lock = threading.Lock()
         self._target_twist = Twist()
         self._current_twist = Twist()
@@ -62,7 +68,10 @@ class SpacenavTwistBridge(object):
             button_pressed = bool(joy_message.buttons[self.enable_button_index])
 
         was_enabled = self.enabled
-        self.enabled = button_pressed
+        self._needs_release = self._needs_release and button_pressed
+        if button_pressed and not self._needs_release and not was_enabled:
+            self._last_motion_time = rospy.Time.now()
+        self.enabled = button_pressed and not self._needs_release
 
         if was_enabled and not self.enabled:
             with self._state_lock:
@@ -85,6 +94,8 @@ class SpacenavTwistBridge(object):
         with self._state_lock:
             self._target_twist = target_twist
             self._last_input_time = rospy.Time.now()
+            if target_twist != Twist():
+                self._last_motion_time = self._last_input_time
 
     def _publish_timer_callback(self, _event):
         now = rospy.Time.now()
@@ -94,6 +105,18 @@ class SpacenavTwistBridge(object):
             self._last_publish_time = now
 
             if self.require_enable_button and not self.enabled:
+                # Say zero at the start, since MoveIt Servo repeats its last command for ever when an earlier bridge died during a motion.
+                if self.publish_zero_when_disabled and (now - self._start_time).to_sec() < 1.0:
+                    self._publish_zero_twist()
+                return
+
+            if self.require_enable_button and self.enable_timeout > 0.0 and (now - self._last_motion_time).to_sec() > self.enable_timeout:
+                self._needs_release = True
+                self.enabled = False
+                self._reset_twists()
+                rospy.loginfo("The 3Dconnexion device did not move for %.0f seconds, so press its enable button again to go on.", self.enable_timeout)
+                if self.publish_zero_when_disabled:
+                    self._publish_zero_twist()
                 return
 
             target_twist = self._target_twist

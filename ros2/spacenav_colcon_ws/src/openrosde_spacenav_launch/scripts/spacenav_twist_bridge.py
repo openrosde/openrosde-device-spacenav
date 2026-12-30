@@ -42,7 +42,12 @@ class SpacenavTwistBridge(Node):
         publish_rate = self.declare_parameter("publish_rate", 100.0).value
         self.input_timeout = self.declare_parameter("input_timeout", 0.1).value
 
+        # Seconds without any deflection after which the enable button has to be pressed again, since a mouse out of range never reports its release, or 0 to never ask.
+        self.enable_timeout = self.declare_parameter("enable_timeout", 2.0).value
+
         self.enabled = not self.require_enable_button
+        self._needs_release = False
+        self._last_motion_time = self.get_clock().now()
         self._target_twist = Twist()
         self._current_twist = Twist()
         self._last_input_time = None
@@ -59,12 +64,18 @@ class SpacenavTwistBridge(Node):
             button_pressed = bool(joy_message.buttons[self.enable_button_index])
 
         was_enabled = self.enabled
-        self.enabled = button_pressed
+        self._needs_release = self._needs_release and button_pressed
+        self.enabled = button_pressed and not self._needs_release
+        if self.enabled and not was_enabled:
+            self._last_motion_time = self.get_clock().now()
 
         if was_enabled and not self.enabled:
-            self._reset_twists()
-            if self.publish_zero_when_disabled:
-                self._publish_twist(Twist())
+            self._stop()
+
+    def _stop(self):
+        self._reset_twists()
+        if self.publish_zero_when_disabled:
+            self._publish_twist(Twist())
 
     def _handle_twist(self, twist_message):
         if self.require_enable_button and not self.enabled:
@@ -77,6 +88,8 @@ class SpacenavTwistBridge(Node):
                 value = direction * getattr(getattr(twist_message, part), axis) * self.scales[part][axis]
                 setattr(getattr(self._target_twist, part), axis, self._shape_axis(value, self.deadbands[part]))
         self._last_input_time = self.get_clock().now()
+        if self._target_twist != Twist():
+            self._last_motion_time = self._last_input_time
 
     def _publish_timer_callback(self):
         now = self.get_clock().now()
@@ -84,6 +97,13 @@ class SpacenavTwistBridge(Node):
         self._last_publish_time = now
 
         if self.require_enable_button and not self.enabled:
+            return
+
+        if self.require_enable_button and self.enable_timeout > 0.0 and (now - self._last_motion_time).nanoseconds * 1e-9 > self.enable_timeout:
+            self.enabled = False
+            self._needs_release = True
+            self._stop()
+            self.get_logger().info("The 3Dconnexion device did not move for %.0f seconds, so press its enable button again to go on." % self.enable_timeout)
             return
 
         target_twist = self._target_twist

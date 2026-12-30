@@ -6,7 +6,8 @@ It runs the bridge that the package installs on topics of its own under '/openro
 - that a motion without the enable button publishes nothing,
 - that a motion with it publishes a 'geometry_msgs/msg/TwistStamped' in the frame of the parameter, with the axes of the robot,
 - that a motion below the deadband gives zero,
-- and that releasing the button publishes a zero twist, then nothing.
+- that releasing the button publishes a zero twist, then nothing,
+- and that a button held for long without a motion has to be pressed again, as one that a device out of range never released.
 
 Usage: check-ros2-twist-bridge.py
 """
@@ -98,6 +99,14 @@ class BridgeCheck:
         if self.move(0.5, False, 0.8):
             return "the bridge still publishes after the release of the enable button"
         print("The bridge sent a zero twist when the enable button was released, then nothing.")
+
+        self.move(self.bridge.enable_timeout + 0.5, True, 0.0)
+        if self.move(0.5, True, 0.8):
+            return "a motion publishes a command with an enable button that was held for long before it"
+        self.move(0.2, False, 0.0)
+        if not self.move(0.5, True, 0.8):
+            return "a motion publishes no command once the enable button is pressed again"
+        print("The bridge asked for the enable button again after %.0f seconds without a motion." % self.bridge.enable_timeout)
         return None
 
 

@@ -17,6 +17,8 @@
 
   <arg name="require_enable_button" default="true" />
   <arg name="enable_button_index" default="0" />
+  <!-- Seconds without a motion after which the enable button has to be pressed again, since a device out of range never reports its release. -->
+  <arg name="enable_timeout" default="2.0" />
   <arg name="publish_zero_when_disabled" default="true" />
 
   <arg name="linear_x_scale" default="1.0" />
@@ -55,6 +57,7 @@
     <param name="frame_id" value="$(var frame_id)" type="str" />
     <param name="require_enable_button" value="$(var require_enable_button)" type="bool" />
     <param name="enable_button_index" value="$(var enable_button_index)" type="int" />
+    <param name="enable_timeout" value="$(var enable_timeout)" type="float" />
     <param name="publish_zero_when_disabled" value="$(var publish_zero_when_disabled)" type="bool" />
     <param name="linear_x_scale" value="$(eval 'float($(var linear_x_scale)) * $(var planar_direction)')" type="float" />
     <param name="linear_y_scale" value="$(eval 'float($(var linear_y_scale)) * $(var planar_direction)')" type="float" />
