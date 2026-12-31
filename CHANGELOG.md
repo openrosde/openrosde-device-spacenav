@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-31
+
+Version 4 of the SpaceMouse runs on ROS 2 beside ROS 1.
+It goes with the core 4.0 of OpenRoSDE.
+On ROS 1, it has moved a real UR5e.
+On ROS 2 it is experimental and for a simulation alone, where a full push asks the arm for 0.64 m/s (#4).
+
 ### Added
 
 - The 3Dconnexion SpaceMouse runs on ROS 2 Lyrical, for a simulation alone, since it must not drive a real arm there yet (#5).
@@ -29,5 +36,6 @@ Keep a hand on the stop button of a real robot: after the device goes silent or 
 
 - The 3Dconnexion SpaceMouse runs on ROS 1 Noetic, with a bridge to the twist commands of MoveIt Servo.
 
-[Unreleased]: https://github.com/openrosde/openrosde-device-spacenav/compare/v3.1.0...dev
+[Unreleased]: https://github.com/openrosde/openrosde-device-spacenav/compare/v4.0.0...dev
+[4.0.0]: https://github.com/openrosde/openrosde-device-spacenav/compare/v3.1.0...v4.0.0
 [3.1.0]: https://github.com/openrosde/openrosde-device-spacenav/releases/tag/v3.1.0
