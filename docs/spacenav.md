@@ -3,7 +3,8 @@
 Documentation of the spacenav device of OpenRoSDE, which packages the `spacenavd` daemon and the [`spacenav_node`](https://wiki.ros.org/spacenav_node) driver for the 3Dconnexion devices, such as the 3Dconnexion SpaceMouse, with a bridge from the SpaceMouse to the twist commands of MoveIt Servo.
 
 > [!WARNING]
-> **On ROS 2, this device has run on the messages of a simulated SpaceMouse only, and never with a real one.**
+> **On ROS 2, this device is experimental: it has run on the messages of a simulated SpaceMouse only, and never with a real one.**
+> Never drive a real arm with it on ROS 2 yet, since the command of MoveIt Servo can run ahead of an arm that follows slowly, as https://github.com/openrosde/openrosde-platform-ur5e/issues/4 describes.
 
 ## 🔗 External Resources
 
