@@ -15,6 +15,8 @@
 
   <arg name="require_enable_button" default="true" />
   <arg name="enable_button_index" default="0" />
+  <!-- Seconds without a motion after which the enable button has to be pressed again, since a device out of range never reports its release. -->
+  <arg name="enable_timeout" default="2.0" />
   <arg name="publish_zero_when_disabled" default="true" />
 
   <arg name="linear_x_scale" default="1.0" />
@@ -44,16 +46,20 @@
     <param name="static_count_threshold" value="30" />
   </node>
 
+  <!-- MoveIt Servo repeats its last command for ever when the bridge dies during a motion, so respawn lets a new one send zero. -->
   <node pkg="openrosde_spacenav_launch"
     type="spacenav_twist_bridge.py"
     name="spacenav_twist_bridge"
-    output="screen">
+    output="screen"
+    respawn="true"
+    respawn_delay="2">
     <param name="input_twist_topic" value="$(arg input_twist_topic)" />
     <param name="output_twist_topic" value="$(arg output_twist_topic)" />
     <param name="joy_topic" value="$(arg joy_topic)" />
     <param name="frame_id" value="$(arg frame_id)" />
     <param name="require_enable_button" value="$(arg require_enable_button)" />
     <param name="enable_button_index" value="$(arg enable_button_index)" />
+    <param name="enable_timeout" value="$(arg enable_timeout)" />
     <param name="publish_zero_when_disabled" value="$(arg publish_zero_when_disabled)" />
     <param name="linear_x_scale" value="$(eval str(-float(arg('linear_x_scale'))) if str(arg('reverse_for_front_view')).lower() in ['true', '1', 'yes'] else arg('linear_x_scale'))" />
     <param name="linear_y_scale" value="$(eval str(-float(arg('linear_y_scale'))) if str(arg('reverse_for_front_view')).lower() in ['true', '1', 'yes'] else arg('linear_y_scale'))" />

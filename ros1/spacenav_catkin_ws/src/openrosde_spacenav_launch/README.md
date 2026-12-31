@@ -35,6 +35,7 @@ roslaunch openrosde_spacenav_launch spacenav_twist_bridge.launch launch_spacenav
 Usage notes:
 
 - Hold Button 0 as the deadman and move the SpaceMouse to send twist commands.
+- Release Button 0 and press it again after two seconds without a motion.
 - Button 1 is left free for another node, such as `onrobot_rg_joy_button.launch` of `openrosde-device-onrobot`, which reads the same `/spacenav/joy`.
 - Set `reverse_for_front_view:=true` when operating from in front of the robot, which flips the planar translational and tilt axes so the hand-to-robot mapping feels like the default behind-the-robot setup.
 
@@ -48,6 +49,7 @@ Parameters:
 - `frame_id`: Frame attached to the outgoing `TwistStamped`. Defaults to `base_link`.
 - `require_enable_button`: If `true`, only forwards commands while the configured button is pressed. Defaults to `true`.
 - `enable_button_index`: Button index used as deadman switch. Defaults to `0`.
+- `enable_timeout`: Time in seconds without a motion after which the button has to be pressed again, since a 3Dconnexion SpaceMouse out of range never reports its release, or `0` to never ask. Defaults to `2.0`.
 - `publish_zero_when_disabled`: If `true`, publishes a zero twist when the deadman button is released. Defaults to `true`.
 - `linear_x_scale`, `linear_y_scale`, `linear_z_scale`: Linear scale factors. Default to `1.0`.
 - `angular_x_scale`, `angular_y_scale`, `angular_z_scale`: Angular scale factors. Default to `1.0`.
